@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>VR Lab Assistant — Safety Warnings</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aframe-extras@6.1.1/dist/aframe-extras.min.js"></script>
+    <script src="js/safety-system.js"></script>
+  </head>
+  <body>
+    <div id="safety-hud" class="hidden">
+      <div id="hud-severity">CAUTION</div>
+      <h1 id="hud-title">Hazard</h1>
+      <p id="hud-message">Move away from the hazard zone.</p>
+      <p id="hud-distance">—</p>
+    </div>
+
+    <div id="desktop-panel">
+      <h2>VR Lab Safety Demo</h2>
+      <p>WASD + mouse to walk. Approach colored zones to trigger warnings.</p>
+      <ul id="incident-log"></ul>
+    </div>
+
+    <a-scene
+      safety-manager
+      renderer="colorManagement: true;"
+      background="color: #eef2f6"
+      fog="type: exponential; color: #eef2f6; density: 0.025"
+    >
+      <a-light type="ambient" color="#bbb" intensity="0.6"></a-light>
+      <a-light type="directional" color="#fff" intensity="0.8" position="2 4 1"></a-light>
+
+      <a-plane rotation="-90 0 0" width="14" height="14" color="#d9dee3" shadow="receive: true"></a-plane>
+      <a-box position="-7 1.5 0" width="0.2" height="3" depth="14" color="#c5cad0"></a-box>
+      <a-box position="7 1.5 0" width="0.2" height="3" depth="14" color="#c5cad0"></a-box>
+      <a-box position="0 1.5 -7" width="14" height="3" depth="0.2" color="#c5cad0"></a-box>
+      <a-box position="0 1.5 7" width="14" height="3" depth="0.2" color="#c5cad0"></a-box>
+
+      <a-box position="0 0.45 -1" width="4" height="0.9" depth="1.2" color="#8d99ae"></a-box>
+      <a-box position="0 0.95 -1" width="3.6" height="0.05" depth="1" color="#5c677d"></a-box>
+
+      <!-- ── OBSTACLES + HAZARD ZONES ───────────────────────────────── -->
+
+      <a-entity
+        id="hazard-chemical-shelf"
+        position="-3.2 0 -3"
+        hazard-zone="
+          type: chemical;
+          severity: danger;
+          label: Chemical Storage;
+          message: Flammable and corrosive chemicals stored here. Do not open containers without PPE.;
+          outerRadius: 2.5;
+          innerRadius: 1.0
+        "
+      >
+        <a-box width="1.2" height="1.8" depth="0.5" color="#6a4c93"></a-box>
+        <a-sphere
+          class="hazard-indicator"
+          position="0 0.9 0"
+          radius="2.5"
+          material="color: #ffb74d; transparent: true; opacity: 0.08; side: double"
+        ></a-sphere>
+        <a-text value="Chemical Storage" align="center" color="#fff" position="0 2.1 0" scale="0.5 0.5 0.5"></a-text>
+      </a-entity>
+
+      <a-entity
+        id="hazard-fume-hood"
+        position="3.5 0 -4.5"
+        hazard-zone="
+          type: ventilation;
+          severity: danger;
+          label: Fume Hood Zone;
+          message: Never put your head inside a running fume hood. Keep sash at safe height.;
+          outerRadius: 2;
+          innerRadius: 0.9
+        "
+      >
+        <a-box width="2" height="2.2" depth="0.8" color="#457b9d"></a-box>
+        <a-box width="2.2" height="0.15" depth="1" color="#1d3557" position="0 2.1 0.1"></a-box>
+        <a-sphere
+          class="hazard-indicator"
+          position="0 1 0.8"
+          radius="2"
+          material="color: #ef5350; transparent: true; opacity: 0.08; side: double"
+        ></a-sphere>
+        <a-text value="Fume Hood" align="center" color="#fff" position="0 2.5 0.5" scale="0.5 0.5 0.5"></a-text>
+      </a-entity>
+
+      <a-entity
+        id="hazard-hot-plate"
+        position="0.8 1 -1"
+        hazard-zone="
+          type: heat;
+          severity: caution;
+          label: Hot Plate;
+          message: Surface may exceed 300°C. Do not touch. Keep flammable materials away.;
+          outerRadius: 1.8;
+          innerRadius: 0.7
+        "
+      >
+        <a-cylinder radius="0.25" height="0.08" color="#333"></a-cylinder>
+        <a-cylinder radius="0.2" height="0.02" color="#ef5350" position="0 0.05 0"></a-cylinder>
+        <a-sphere
+          class="hazard-indicator"
+          radius="1.8"
+          material="color: #ffb74d; transparent: true; opacity: 0.08; side: double"
+        ></a-sphere>
+        <a-text value="Hot Plate" align="center" color="#fff" position="0 0.35 0" scale="0.35 0.35 0.35"></a-text>
+      </a-entity>
+
+      <a-entity
+        id="hazard-centrifuge"
+        position="-1.2 0.55 2.5"
+        hazard-zone="
+          type: mechanical;
+          severity: caution;
+          label: Centrifuge;
+          message: Rotor zone — wait until fully stopped before opening lid.;
+          outerRadius: 2;
+          innerRadius: 0.8
+        "
+      >
+        <a-cylinder radius="0.45" height="0.5" color="#495057"></a-cylinder>
+        <a-sphere
+          class="hazard-indicator"
+          position="0 0.25 0"
+          radius="2"
+          material="color: #ffb74d; transparent: true; opacity: 0.08; side: double"
+        ></a-sphere>
+        <a-text value="Centrifuge" align="center" color="#fff" position="0 0.85 0" scale="0.4 0.4 0.4"></a-text>
+      </a-entity>
+
+      <a-entity
+        id="hazard-wet-floor"
+        position="2 0.01 1.5"
+        hazard-zone="
+          type: slip;
+          severity: info;
+          label: Wet Floor;
+          message: Slip hazard — walk slowly and report spills immediately.;
+          outerRadius: 2.2;
+          innerRadius: 1.2
+        "
+      >
+        <a-plane rotation="-90 0 0" width="2" height="1.5" color="#74c0fc" opacity="0.7"></a-plane>
+        <a-cone radius-bottom="0.15" radius-top="0" height="0.4" color="#ffd43b" position="0 0.2 0"></a-cone>
+        <a-sphere
+          class="hazard-indicator"
+          radius="2.2"
+          material="color: #4fc3f7; transparent: true; opacity: 0.08; side: double"
+        ></a-sphere>
+        <a-text value="Wet Floor" align="center" color="#fff" position="0 0.6 0" scale="0.4 0.4 0.4"></a-text>
+      </a-entity>
+
+      <a-entity
+        id="hazard-bio-waste"
+        position="-4.5 0 2"
+        hazard-zone="
+          type: biological;
+          severity: danger;
+          label: Biohazard Waste;
+          message: Do not overfill or open without training. Use designated disposal only.;
+          outerRadius: 1.6;
+          innerRadius: 0.6
+        "
+      >
+        <a-cylinder radius="0.35" height="0.9" color="#ffd166"></a-cylinder>
+        <a-sphere
+          class="hazard-indicator"
+          position="0 0.45 0"
+          radius="1.6"
+          material="color: #ef5350; transparent: true; opacity: 0.08; side: double"
+        ></a-sphere>
+        <a-text value="Bio Waste" align="center" color="#333" position="0 0.65 0" scale="0.3 0.3 0.3"></a-text>
+      </a-entity>
+
+      <a-entity id="rig" movement-controls="speed: 0.08" position="0 1.6 5">
+        <a-entity id="camera" camera look-controls wasd-controls="acceleration: 20"></a-entity>
+      </a-entity>
+    </a-scene>
+  </body>
+</html>
